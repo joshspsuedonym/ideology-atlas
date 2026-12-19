@@ -75,10 +75,60 @@ function drawMap(svg, sc, top) {
   if (sc) { const ux = X(sc[0] ?? 0), uy = Y(sc[2] ?? 0); h += `<circle class="you" cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="10"/><text class="youlab" x="${ux.toFixed(1)}" y="${(uy + 27).toFixed(1)}" text-anchor="middle">You</text>`; }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = h;
+  svg._geo = { X, Y, W, pos };
+  applyFind(svg);
+}
+
+// ---------- find an ideology on a map
+const FIND = { map0: '', map1: '' };
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/[–-]/g, ' ').trim();
+function findHits(q) {
+  q = norm(q);
+  if (!q) return null;
+  const exact = IDS.map((x, i) => i).filter(i => norm(IDS[i].name) === q);
+  if (exact.length) return new Set(exact);
+  return new Set(IDS.map((x, i) => i).filter(i => norm(IDS[i].name).includes(q) || norm(IDS[i].fam).includes(q)));
+}
+function applyFind(svg) {
+  const tip = svg.closest('.mapbox').querySelector('.maptip'), g = svg._geo;
+  if (!tip.dataset.def) tip.dataset.def = tip.textContent;
+  svg.querySelectorAll('.hitlab').forEach(n => n.remove());
+  const hits = findHits(FIND[svg.id] || '');
+  svg.classList.toggle('finding', !!hits);
+  svg.querySelectorAll('circle[data-i]').forEach(c => {
+    const on = hits && hits.has(+c.dataset.i);
+    if (!c.dataset.r) c.dataset.r = c.getAttribute('r');
+    c.classList.toggle('hit', !!on);
+    c.classList.toggle('dim', !!hits && !on);
+    c.setAttribute('r', on ? 8 : c.dataset.r);
+    if (on) svg.appendChild(c);                       // draw found dots on top
+  });
+  if (!hits) { tip.textContent = tip.dataset.def; return; }
+  const list = [...hits];
+  if (g && list.length <= 8) list.forEach(i => {
+    if (svg.querySelector(`circle.top[data-i="${i}"]`)) return;   // already labelled
+    const x = IDS[i], [a, b] = g.pos(x), cx = g.X(a), cy = g.Y(b), w = x.name.length * 7;
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('class', 'hitlab');
+    t.setAttribute('x', (cx + w + 14 > g.W ? cx - 12 - w : cx + 12).toFixed(1));
+    t.setAttribute('y', (cy + 4).toFixed(1));
+    t.textContent = x.name;
+    svg.appendChild(t);
+  });
+  tip.textContent = !list.length ? 'No ideology matches that search.'
+    : list.length === 1 ? `${IDS[list[0]].name} (${IDS[list[0]].fam}): ${IDS[list[0]].desc}`
+    : `${list.length} ideologies match, highlighted on the map. Tap a dot to read about it.`;
+}
+function setFind(mapId, q) {
+  FIND[mapId] = q;
+  const inp = document.querySelector(`.mapfind[data-map="${mapId}"]`);
+  if (inp && inp.value !== q) inp.value = q;
+  applyFind($(mapId));
 }
 function mapTip(svg, tip, ev) {
   const c = ev.target.closest('circle[data-i]');
   if (!c) return;
+  if (FIND[c.closest('svg').id] && !c.classList.contains('hit') && ev.type === 'mouseover') return;
   const x = IDS[+c.dataset.i];
   tip.textContent = `${x.name} (${x.fam}): ${x.desc}`;
 }
@@ -155,7 +205,7 @@ function renderResults() {
 function renderAll() {
   const q = $('r-search').value.trim().toLowerCase();
   const list = lastRank.map((x, i) => ({ x, i })).filter(({ x }) => !q || x.name.toLowerCase().includes(q) || x.fam.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q));
-  $('r-all').innerHTML = list.length ? list.map(({ x, i }) => `<li class="m"><span class="rk">${i + 1}</span><b>${esc(x.name)} <span class="muted small">· ${esc(x.fam)}</span></b><span class="pc">${x.m}%</span><span class="mb"><i style="width:${Math.max(0, (x.m - 40) / 60 * 100)}%"></i></span><details><summary>What is it?</summary><p>${esc(x.desc)}</p></details></li>`).join('') : '<li class="muted" style="padding:12px 0">No ideology matches that search.</li>';
+  $('r-all').innerHTML = list.length ? list.map(({ x, i }) => `<li class="m"><span class="rk">${i + 1}</span><b>${esc(x.name)} <span class="muted small">· ${esc(x.fam)}</span></b><span class="pc">${x.m}%</span><span class="mb"><i style="width:${Math.max(0, (x.m - 40) / 60 * 100)}%"></i></span><details><summary>What is it?</summary><p>${esc(x.desc)}</p><button class="showmap" data-show="${IDS.findIndex(y => y.name === x.name)}">Show on the map</button></details></li>`).join('') : '<li class="muted" style="padding:12px 0">No ideology matches that search.</li>';
 }
 function resultText() {
   const sc = scores();
@@ -167,6 +217,8 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (ev.target.closest('svg.map')) { mapTip(null, ev.target.closest('.mapbox').querySelector('.maptip'), ev); return; }
   if (!b) return;
+  if (b.dataset.show !== undefined) { setFind('map1', IDS[+b.dataset.show].name); $('map1').closest('.mapbox').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); return; }
+  if (b.classList.contains('findclear')) { setFind(b.dataset.map, ''); b.previousElementSibling.focus(); return; }
   if (b.id === 'go-full') return begin('full');
   if (b.id === 'go-quick') return begin('quick');
   if (b.id === 'go-resume') return show('quiz');
@@ -194,6 +246,8 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === 'Backspace' || ev.key === 'ArrowLeft') { if (st.idx > 0) { ev.preventDefault(); st.idx--; save(); renderQ(); } }
 });
 $('r-search').addEventListener('input', renderAll);
+document.querySelectorAll('.mapfind').forEach(inp => inp.addEventListener('input', () => setFind(inp.dataset.map, inp.value)));
+$('ideo-names').innerHTML = IDS.map(x => `<option value="${esc(x.name)}">`).join('');
 addEventListener('claude:export', e => e.detail.setRows('#r-all', lastRank.map((x, i) => ({ Rank: i + 1, Ideology: x.name, Family: x.fam, Match: x.m + '%', Description: x.desc }))));
 const ro = new ResizeObserver(() => { if (st.view === 'start') drawMap($('map0'), null, null); if (st.view === 'results') drawMap($('map1'), scores(), lastRank.slice(0, 8)); });
 ro.observe(document.body);

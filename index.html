@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A political ideology quiz that matches your answers to 205 ideologies, from social democracy and conservatism to anarchism, co-operatives, libertarianism and religious politics. You rate 48 or 96 balanced statements, then see your closest ideologies, your scores on 12 axes and a map of where every ideology sits. A political compass or values test with many more axes and ideologies.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1416);--ink:light-dark(#121417,#e9eef0);--mute:light-dark(#5b6268,#9aa5ab);--line:light-dark(#e2e5e8,#263136);--soft:light-dark(#f3f5f6,#172024);--acc:light-dark(#0b5d63,#5cc3c9);--acc2:light-dark(#e6f2f2,#12302f);--hi:#ffd84a;--dot:light-dark(#b9c1c6,#3e4b51)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1416);--ink:light-dark(#121417,#e9eef0);--mute:light-dark(#5b6268,#9aa5ab);--line:light-dark(#e2e5e8,#263136);--soft:light-dark(#f3f5f6,#172024);--acc:light-dark(#0b5d63,#5cc3c9);--acc2:light-dark(#e6f2f2,#12302f);--hi:#ffd84a;--hitc:light-dark(#c2185b,#ff6fa3);--hitc-inv:light-dark(#ff6fa3,#c2185b);--dot:light-dark(#b9c1c6,#3e4b51)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -50,6 +50,17 @@ a{color:var(--acc)}
 .map .lab{fill:var(--ink);font-weight:600}
 .map .you{fill:var(--hi);stroke:var(--ink);stroke-width:2.5}
 .map .youlab{fill:var(--ink);font-weight:800;font-size:13px}
+.find{display:flex;gap:6px;margin-bottom:8px}
+.mapfind{flex:1;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:15px Archivo,system-ui,sans-serif}
+.mapfind::-webkit-search-cancel-button{display:none}
+.findclear{min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:600}
+.findclear:hover{background:var(--line);color:var(--ink)}
+.map .hit{fill:var(--hitc);stroke:var(--ink);stroke-width:2}
+.map .dim{opacity:.22}
+.map.finding .lab,.map.finding .youlab{opacity:.4}
+.map .hitlab{fill:var(--ink);font-weight:700;font-size:13px;paint-order:stroke;stroke:var(--soft);stroke-width:4px;stroke-linejoin:round}
+.showmap{margin-top:8px;min-height:40px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:14px}
+.showmap:hover{border-color:var(--ink)}
 .maptip{margin-top:8px;font-size:14px;color:var(--mute);min-height:1.5em}
 
 /* quiz */
@@ -88,6 +99,12 @@ a{color:var(--acc)}
 .hero .map .d{fill:color-mix(in srgb,var(--bg) 28%,var(--ink))}
 .hero .map .top{fill:#5cc3c9}
 .hero .map .you{stroke:var(--bg)}
+.hero .mapfind{background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg);border-color:color-mix(in srgb,var(--bg) 25%,var(--ink))}
+.hero .mapfind::placeholder{color:color-mix(in srgb,var(--bg) 60%,var(--ink))}
+.hero .findclear{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.hero .findclear:hover{background:color-mix(in srgb,var(--bg) 18%,var(--ink));color:var(--bg)}
+.hero .map .hit{fill:var(--hitc-inv);stroke:var(--bg)}
+.hero .map .hitlab{fill:var(--bg);stroke:color-mix(in srgb,var(--bg) 8%,var(--ink))}
 .hero .maptip{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
 .sec-h{margin-bottom:6px}
@@ -141,7 +158,7 @@ a{color:var(--acc)}
       </div>
       <div class="resume" id="resume"></div>
     </div>
-    <div class="mapbox"><svg class="map" id="map0" role="img" aria-label="Map of 205 ideologies by economic and civil liberty position"></svg><p class="maptip" id="tip0">Each dot is an ideology. Tap or hover one to see its name.</p></div>
+    <div class="mapbox"><div class="find"><input type="search" class="mapfind" data-map="map0" list="ideo-names" placeholder="Find an ideology on the map" aria-label="Find an ideology on the map" autocomplete="off"><button class="findclear" data-map="map0" aria-label="Clear search">✕</button></div><svg class="map" id="map0" role="img" aria-label="Map of 205 ideologies by economic and civil liberty position"></svg><p class="maptip" id="tip0">Each dot is an ideology. Search above, or tap or hover a dot to see its name.</p></div>
   </div>
 </section>
 
@@ -165,7 +182,7 @@ a{color:var(--acc)}
         <p class="desc" id="r-desc"></p>
         <div class="row"><button class="btn" id="r-copy">Copy my results</button><button class="btn ghost" id="r-again">Retake</button><button class="btn ghost" id="r-full" hidden>Take the full test</button><span class="copied" id="r-copied" aria-live="polite"></span></div>
       </div>
-      <div class="mapbox"><svg class="map" id="map1" role="img" aria-label="Map of ideologies with your position"></svg><p class="maptip" id="tip1">Your position and your 8 closest ideologies on economy and civil liberty. All 12 axes are used for matching.</p></div>
+      <div class="mapbox"><div class="find"><input type="search" class="mapfind" data-map="map1" list="ideo-names" placeholder="Find an ideology on the map" aria-label="Find an ideology on the map" autocomplete="off"><button class="findclear" data-map="map1" aria-label="Clear search">✕</button></div><svg class="map" id="map1" role="img" aria-label="Map of ideologies with your position"></svg><p class="maptip" id="tip1">Your position and your 8 closest ideologies on economy and civil liberty. All 12 axes are used for matching.</p></div>
     </div>
   </section>
   <section class="band">
@@ -206,6 +223,7 @@ a{color:var(--acc)}
   </section>
 </div>
 
+<datalist id="ideo-names"></datalist>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
