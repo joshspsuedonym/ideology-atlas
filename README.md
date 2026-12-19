@@ -2,18 +2,18 @@
 
 **Take the test online:** https://joshspsuedonym.github.io/ideology-atlas/
 
-A political ideology test that places you on 11 axes and matches you against 200 ideologies.
+A political ideology test that places you on 12 axes and matches you against 204 ideologies.
 
 > [!WARNING]
-> **This project is vibe-coded.** The questions, the 200 ideology positions and descriptions, and the code were written with an AI model (Claude). No political scientist has reviewed them, so mistakes and questionable placements are likely. Treat your result as a starting point for reading, not a label, and please [open an issue](../../issues) if something looks wrong.
+> **This project is vibe-coded.** The questions, the 204 ideology positions and descriptions, and the code were written with an AI model (Claude). No political scientist has reviewed them, so mistakes and questionable placements are likely. Treat your result as a starting point for reading, not a label, and please [open an issue](../../issues) if something looks wrong.
 
 ## Features
 
-- **Two lengths:** a full test (88 statements, about 12 minutes) and a quick test (44 statements). You can extend a quick test into the full one.
-- **11 axes:** economy, state, civil liberty, democracy, culture, nation, religion, change, ecology, military and technology.
+- **Two lengths:** a full test (96 statements, about 13 minutes) and a quick test (48 statements). You can extend a quick test into the full one.
+- **12 axes:** economy, state, civil liberty, democracy, culture, nation, religion, change, ecology, military, technology and workplace (who runs firms: private owners or state managers, or the workers themselves through co-operatives and self-management).
 - **Agree-bias balanced:** every axis has as many statements worded in each direction, and statements are shown in random order. Any statement can be skipped.
-- **200 ideologies:** from social democracy, liberalism and conservatism to anarchist, Marxist, libertarian, nationalist, religious, green and futurist currents, each with a short neutral description.
-- **Results:** top match, top 10, your 11 axis scores next to your top match, where you differ most, a map of all ideologies and a searchable ranked list.
+- **204 ideologies:** from social democracy, liberalism and conservatism to co-operative, anarchist, Marxist, libertarian, nationalist, religious, green and futurist currents, each with a short neutral description.
+- **Results:** top match, top 10, your 12 axis scores next to your top match, where you differ most, a map of all ideologies and a searchable ranked list.
 - **Private:** no server, no tracking, no outside requests. Fonts are bundled. Answers are kept only in your browser's local storage.
 
 ## Run it

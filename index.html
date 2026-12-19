@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ideology atlas</title>
-<meta name="claude:search" content="A political ideology quiz that matches your answers to 200 ideologies, from social democracy and conservatism to anarchism, libertarianism and religious politics. You rate 44 or 88 balanced statements, then see your closest ideologies, your scores on 11 axes and a map of where every ideology sits. A political compass or values test with many more axes and ideologies.">
+<meta name="claude:search" content="A political ideology quiz that matches your answers to 204 ideologies, from social democracy and conservatism to anarchism, co-operatives, libertarianism and religious politics. You rate 48 or 96 balanced statements, then see your closest ideologies, your scores on 12 axes and a map of where every ideology sits. A political compass or values test with many more axes and ideologies.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1416);--ink:light-dark(#121417,#e9eef0);--mute:light-dark(#5b6268,#9aa5ab);--line:light-dark(#e2e5e8,#263136);--soft:light-dark(#f3f5f6,#172024);--acc:light-dark(#0b5d63,#5cc3c9);--acc2:light-dark(#e6f2f2,#12302f);--hi:#ffd84a;--dot:light-dark(#b9c1c6,#3e4b51)}
@@ -134,14 +134,14 @@ a{color:var(--acc)}
   <div class="wrap">
     <div>
       <h1>Ideology atlas</h1>
-      <p class="lead">Rate statements on economics, power, culture, faith, nation, war and technology. Your answers are placed on 11 axes and matched against 200 political ideologies.</p>
+      <p class="lead">Rate statements on economics, power, culture, faith, nation, war, technology and who runs the workplace. Your answers are placed on 12 axes and matched against 204 political ideologies.</p>
       <div class="modes">
-        <button class="mode main" id="go-full"><b>Full test</b><span>88 statements, most precise</span><i>About 12 min</i></button>
-        <button class="mode" id="go-quick"><b>Quick test</b><span>44 statements</span><i>About 6 min</i></button>
+        <button class="mode main" id="go-full"><b>Full test</b><span>96 statements, most precise</span><i>About 13 min</i></button>
+        <button class="mode" id="go-quick"><b>Quick test</b><span>48 statements</span><i>About 7 min</i></button>
       </div>
       <div class="resume" id="resume"></div>
     </div>
-    <div class="mapbox"><svg class="map" id="map0" role="img" aria-label="Map of 200 ideologies by economic and civil liberty position"></svg><p class="maptip" id="tip0">Each dot is an ideology. Tap or hover one to see its name.</p></div>
+    <div class="mapbox"><svg class="map" id="map0" role="img" aria-label="Map of 204 ideologies by economic and civil liberty position"></svg><p class="maptip" id="tip0">Each dot is an ideology. Tap or hover one to see its name.</p></div>
   </div>
 </section>
 
@@ -165,18 +165,18 @@ a{color:var(--acc)}
         <p class="desc" id="r-desc"></p>
         <div class="row"><button class="btn" id="r-copy">Copy my results</button><button class="btn ghost" id="r-again">Retake</button><button class="btn ghost" id="r-full" hidden>Take the full test</button><span class="copied" id="r-copied" aria-live="polite"></span></div>
       </div>
-      <div class="mapbox"><svg class="map" id="map1" role="img" aria-label="Map of ideologies with your position"></svg><p class="maptip" id="tip1">Your position and your 8 closest ideologies on economy and civil liberty. All 11 axes are used for matching.</p></div>
+      <div class="mapbox"><svg class="map" id="map1" role="img" aria-label="Map of ideologies with your position"></svg><p class="maptip" id="tip1">Your position and your 8 closest ideologies on economy and civil liberty. All 12 axes are used for matching.</p></div>
     </div>
   </section>
   <section class="band">
     <div class="wrap grid2">
       <div>
         <h2 class="sec-h">Your closest ideologies</h2>
-        <p class="sec-p muted">Match is how close your 11 scores are to each ideology’s typical position.</p>
+        <p class="sec-p muted">Match is how close your 12 scores are to each ideology’s typical position.</p>
         <ol class="matches" id="r-top"></ol>
       </div>
       <div>
-        <h2 class="sec-h">Your 11 axes</h2>
+        <h2 class="sec-h">Your 12 axes</h2>
         <div class="keyline"><span><i class="k1"></i>You</span><span><i class="k2"></i><span id="r-them"></span></span></div>
         <div class="axes" id="r-axes"></div>
         <h3 style="margin-top:28px">Where you differ from <span id="r-them2"></span></h3>
@@ -186,7 +186,7 @@ a{color:var(--acc)}
   </section>
   <section class="band" style="padding-top:0">
     <div class="wrap">
-      <h2 class="sec-h">All 200 ideologies</h2>
+      <h2 class="sec-h">All 204 ideologies</h2>
       <p class="sec-p muted">Ranked by how closely they match you. Search by name or family.</p>
       <input type="search" class="search" id="r-search" placeholder="Search, e.g. anarchism, conservative, green" aria-label="Search ideologies">
       <ol class="matches all" id="r-all"></ol>
