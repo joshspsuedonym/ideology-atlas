@@ -1,5 +1,7 @@
 # Ideology atlas
 
+**Take the test online:** https://joshspsuedonym.github.io/ideology-atlas/
+
 A political ideology test that places you on 11 axes and matches you against 200 ideologies.
 
 > [!WARNING]
