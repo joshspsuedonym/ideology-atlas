@@ -155,6 +155,7 @@ window.IDEOLOGIES = [
   ['Democratic socialism', 'Socialist', '-7 5 5 8 -6 -3 -5 0 4 -4 2 5', 'Social ownership of key industries and a strong welfare state, achieved and run through democratic elections.'],
   ['Libertarian socialism', 'Socialist', '-8 -6 8 9 -7 -6 -6 4 4 -7 0 9', 'Socialism without a centralised state: workers and communities manage the economy directly and voluntarily.'],
   ['Market socialism', 'Socialist', '-4 3 4 6 -4 -3 -4 1 2 -2 4 8', 'Worker-owned or publicly owned firms competing in a market economy.'],
+  ['Libertarian market socialism', 'Socialist', '-4 -4 9 9 -6 -6 -6 4 4 -5 5 10', 'Worker-owned and self-managed firms trading in free markets, with no capitalist owners and no authoritarian state. It takes Marx’s analysis of class and exploitation but, unlike Marx, keeps markets for exchange, and it rejects party-state socialism in favour of civil liberties and bottom-up democracy.'],
   ['Liberal socialism', 'Socialist', '-5 3 7 8 -5 -4 -4 -1 3 -2 4 5', 'Socialist economics combined with liberal civil rights and pluralism.'],
   ['Guild socialism', 'Socialist', '-6 -2 3 6 -1 -1 -2 1 1 -3 -1 10', 'Industry run by self-governing guilds of workers, an early twentieth-century British idea.'],
   ['Fabianism', 'Socialist', '-5 6 3 5 -3 -2 -4 -7 1 0 4 0', 'Gradual, expert-led reform toward socialism through existing institutions, after Britain’s Fabian Society.'],
