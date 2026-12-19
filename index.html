@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideology atlas</title>
+<meta name="claude:search" content="A political ideology quiz that matches your answers to 200 ideologies, from social democracy and conservatism to anarchism, libertarianism and religious politics. You rate 44 or 88 balanced statements, then see your closest ideologies, your scores on 11 axes and a map of where every ideology sits. A political compass or values test with many more axes and ideologies.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1416);--ink:light-dark(#121417,#e9eef0);--mute:light-dark(#5b6268,#9aa5ab);--line:light-dark(#e2e5e8,#263136);--soft:light-dark(#f3f5f6,#172024);--acc:light-dark(#0b5d63,#5cc3c9);--acc2:light-dark(#e6f2f2,#12302f);--hi:#ffd84a;--dot:light-dark(#b9c1c6,#3e4b51)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* start */
+#start .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+#start .lead{font-size:18px;margin:16px 0 24px;max-width:34em}
+.modes{display:grid;gap:12px;max-width:440px}
+.mode{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:16px 18px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.mode:hover{border-color:var(--ink)}
+.mode b{font-size:18px}
+.mode span{color:var(--mute);font-size:14px;grid-column:1}
+.mode i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:600;color:var(--acc)}
+.mode.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mode.main span,.mode.main i{color:inherit;opacity:.8}
+.resume{margin-top:14px}
+.mapbox{position:relative;background:var(--soft);border-radius:20px;padding:12px}
+.map{display:block;width:100%;height:auto}
+.map text{font:12px Archivo,system-ui,sans-serif;fill:var(--mute)}
+.map .ax{stroke:var(--line);stroke-width:1.5}
+.map .d{fill:var(--dot)}
+.map .top{fill:var(--acc)}
+.map .lab{fill:var(--ink);font-weight:600}
+.map .you{fill:var(--hi);stroke:var(--ink);stroke-width:2.5}
+.map .youlab{fill:var(--ink);font-weight:800;font-size:13px}
+.maptip{margin-top:8px;font-size:14px;color:var(--mute);min-height:1.5em}
+
+/* quiz */
+#quiz{min-height:100vh;display:none}
+.qtop{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto}
+.bar{flex:1;height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .25s}
+.qcard{max-width:760px;margin:clamp(28px,7vh,80px) auto 0}
+.qnum{color:var(--mute);font-weight:600;font-size:14px}
+.qtext{font-family:Archivo,Archivo,sans-serif;font-weight:600;font-size:clamp(24px,3.6vw,36px);line-height:1.18;margin:10px 0 28px}
+.answers{display:grid;gap:10px}
+.ans{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-weight:600;font-size:17px}
+.ans:hover{border-color:var(--ink)}
+.ans kbd{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);font:600 13px Archivo,sans-serif;color:var(--mute);flex:none}
+.ans .pip{margin-left:auto;display:flex;gap:4px}
+.ans .pip u{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.ans .pip u.on{background:var(--acc)}
+.ans.sel{border-color:var(--acc);background:var(--acc2)}
+.qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.iconbtn{min-height:44px;padding:8px 14px;border:0;background:none;color:var(--mute);font-weight:600;border-radius:10px}
+.iconbtn:hover{color:var(--ink);background:var(--soft)}
+
+/* results */
+#results{display:none}
+.hero{background:var(--ink);color:var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .fam{display:inline-block;background:var(--hi);color:#121417;font-weight:600;font-size:14px;padding:3px 10px;border-radius:8px;margin-bottom:14px}
+.hero .pct{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(44px,7vw,72px);line-height:1}
+.hero .desc{font-size:18px;margin:16px 0 22px;max-width:36em;opacity:.92}
+.hero .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.hero .btn.ghost{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.hero .mapbox{background:color-mix(in srgb,var(--bg) 8%,var(--ink))}
+.hero .map text{fill:color-mix(in srgb,var(--bg) 60%,var(--ink))}
+.hero .map .lab,.hero .map .youlab{fill:var(--bg)}
+.hero .map .ax{stroke:color-mix(in srgb,var(--bg) 18%,var(--ink))}
+.hero .map .d{fill:color-mix(in srgb,var(--bg) 28%,var(--ink))}
+.hero .map .top{fill:#5cc3c9}
+.hero .map .you{stroke:var(--bg)}
+.hero .maptip{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.sec-h{margin-bottom:6px}
+.sec-p{margin-bottom:18px}
+.matches{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+.m{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.m .rk{color:var(--mute);font-weight:600}
+.m b{font-weight:600}
+.m .pc{font-weight:600;font-variant-numeric:tabular-nums}
+.m .mb{grid-column:2/4;height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+.m .mb i{display:block;height:100%;background:var(--acc)}
+.m details{grid-column:2/4}
+.m summary{cursor:pointer;color:var(--mute);font-size:14px;list-style:none}
+.m summary::-webkit-details-marker{display:none}
+.m summary::before{content:"+ ";}
+.m details[open] summary::before{content:"− ";}
+.m details p{font-size:15px;margin-top:4px}
+.axes{display:grid;gap:18px}
+.axr .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.axr .lbl b{color:var(--ink);font-size:16px}
+.track{position:relative;height:28px;margin:6px 0 2px;background:linear-gradient(90deg,var(--soft),var(--soft));border-radius:99px}
+.track::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;background:var(--line)}
+.track .fill{position:absolute;top:0;bottom:0;background:var(--acc2);border-radius:99px}
+.track .me{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--hi);border:2.5px solid var(--ink);z-index:2}
+.track .them{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2.5px solid var(--acc);background:var(--bg);z-index:1}
+.poles{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.keyline{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-bottom:16px}
+.keyline span{display:inline-flex;align-items:center;gap:6px}
+.keyline .k1{width:14px;height:14px;border-radius:50%;background:var(--hi);border:2px solid var(--ink)}
+.keyline .k2{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--acc)}
+.diffs{display:grid;gap:10px;margin-top:6px}
+.diff{padding:12px 14px;background:var(--soft);border-radius:12px;font-size:15px}
+.search{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px Archivo,sans-serif;margin-bottom:12px}
+.all{max-height:640px;overflow:auto;border-top:1px solid var(--line)}
+.method{background:var(--soft)}
+.method ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.copied{color:var(--acc);font-weight:600;font-size:14px}
+@media(max-width:860px){#start .wrap,.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<section id="start" class="band">
+  <div class="wrap">
+    <div>
+      <h1>Ideology atlas</h1>
+      <p class="lead">Rate statements on economics, power, culture, faith, nation, war and technology. Your answers are placed on 11 axes and matched against 200 political ideologies.</p>
+      <div class="modes">
+        <button class="mode main" id="go-full"><b>Full test</b><span>88 statements, most precise</span><i>About 12 min</i></button>
+        <button class="mode" id="go-quick"><b>Quick test</b><span>44 statements</span><i>About 6 min</i></button>
+      </div>
+      <div class="resume" id="resume"></div>
+    </div>
+    <div class="mapbox"><svg class="map" id="map0" role="img" aria-label="Map of 200 ideologies by economic and civil liberty position"></svg><p class="maptip" id="tip0">Each dot is an ideology. Tap or hover one to see its name.</p></div>
+  </div>
+</section>
+
+<section id="quiz" class="band">
+  <div class="qtop"><button class="iconbtn" id="q-quit" aria-label="Back to start">✕</button><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="q-bar"><i id="q-fill"></i></div><span class="qnum" id="q-count"></span></div>
+  <div class="qcard">
+    <p class="qnum" id="q-num"></p>
+    <p class="qtext" id="q-text" aria-live="polite"></p>
+    <div class="answers" id="q-ans"></div>
+    <div class="qfoot"><button class="iconbtn" id="q-back">← Back</button><button class="iconbtn" id="q-skip">Skip: no opinion</button></div>
+  </div>
+</section>
+
+<div id="results">
+  <section class="hero band">
+    <div class="wrap">
+      <div>
+        <span class="fam" id="r-fam"></span>
+        <h1 id="r-name"></h1>
+        <p class="pct" id="r-pct"></p>
+        <p class="desc" id="r-desc"></p>
+        <div class="row"><button class="btn" id="r-copy">Copy my results</button><button class="btn ghost" id="r-again">Retake</button><button class="btn ghost" id="r-full" hidden>Take the full test</button><span class="copied" id="r-copied" aria-live="polite"></span></div>
+      </div>
+      <div class="mapbox"><svg class="map" id="map1" role="img" aria-label="Map of ideologies with your position"></svg><p class="maptip" id="tip1">Your position and your 8 closest ideologies on economy and civil liberty. All 11 axes are used for matching.</p></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap grid2">
+      <div>
+        <h2 class="sec-h">Your closest ideologies</h2>
+        <p class="sec-p muted">Match is how close your 11 scores are to each ideology’s typical position.</p>
+        <ol class="matches" id="r-top"></ol>
+      </div>
+      <div>
+        <h2 class="sec-h">Your 11 axes</h2>
+        <div class="keyline"><span><i class="k1"></i>You</span><span><i class="k2"></i><span id="r-them"></span></span></div>
+        <div class="axes" id="r-axes"></div>
+        <h3 style="margin-top:28px">Where you differ from <span id="r-them2"></span></h3>
+        <div class="diffs" id="r-diffs"></div>
+      </div>
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="sec-h">All 200 ideologies</h2>
+      <p class="sec-p muted">Ranked by how closely they match you. Search by name or family.</p>
+      <input type="search" class="search" id="r-search" placeholder="Search, e.g. anarchism, conservative, green" aria-label="Search ideologies">
+      <ol class="matches all" id="r-all"></ol>
+    </div>
+  </section>
+  <section class="band method">
+    <div class="wrap">
+      <h2 class="sec-h">How this works, and its limits</h2>
+      <ul>
+        <li>Each axis has an equal number of statements worded in each direction, so agreeing with everything doesn’t push you one way. Questions are shown in random order.</li>
+        <li>Strongly agree counts fully, agree counts half, and skipped statements are left out. Each axis score is the average, from −100 to +100.</li>
+        <li>Every ideology has a typical position on each axis. The match is 100% minus the average distance between you and it. Where an ideology has no clear position on an axis, a moderate distance is used.</li>
+        <li>Ideology positions are simplified judgements. Real movements are diverse, change over time and disagree internally, and people mean different things by the same words. Treat the result as a starting point for reading, not a label.</li>
+        <li>This test was vibe-coded with an AI model and has not been reviewed by political scientists, so expect mistakes. It is open source: <a href="https://github.com/joshspsuedonym/ideology-atlas/issues" target="_blank" rel="noopener">report a problem</a> or <a href="https://github.com/joshspsuedonym/ideology-atlas" target="_blank" rel="noopener">see the code</a>. Your answers stay in this browser.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
