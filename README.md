@@ -2,6 +2,8 @@
 
 **Take the test online:** https://joshspsuedonym.github.io/ideology-atlas/
 
+[![Screenshot of ideology-atlas](.github/screenshot.png)](https://joshspsuedonym.github.io/ideology-atlas/)
+
 A political ideology test that places you on 12 axes and matches you against 205 ideologies.
 
 > [!WARNING]
