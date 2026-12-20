@@ -36,7 +36,7 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 Corrections to ideology positions and descriptions are the most useful contribution. In `data.js`:
 
 - `QUESTIONS`: `[axis, direction, statement, inQuickTest]`. Keep each axis balanced: the same number of `1` and `-1` directions in the full set and in the quick set.
-- `IDEOLOGIES`: `[name, family, 'e s l d c n r v g f t', description]`. Axis order is economy, state, liberty, democracy, culture, nation, religion, change, ecology, military, technology. Keep descriptions short, neutral and factual, and explain why you changed a position in your pull request.
+- `IDEOLOGIES`: `[name, family, 'e s l d c n r v g f t w', description]`. Axis order is economy, state, liberty, democracy, culture, nation, religion, change, ecology, military, technology, workplace. Keep descriptions short, neutral and factual, and explain why you changed a position in your pull request.
 
 Run `node tests/accuracy.js` after changing positions.
 
