@@ -52,26 +52,30 @@ function drawMap(svg, sc, top) {
   const X = v => pad + (v + 100) / 200 * (W - 2 * pad), Y = v => H - pad - (v + 100) / 200 * (H - 2 * pad);
   const pos = x => [x.p[0] ?? 0, x.p[2] ?? 0];
   const topSet = new Set((top || []).map(t => t.name));
-  let h = `<line class="ax" x1="${X(0)}" y1="${pad - 8}" x2="${X(0)}" y2="${H - pad + 8}"/><line class="ax" x1="${pad - 8}" y1="${Y(0)}" x2="${W - pad + 8}" y2="${Y(0)}"/>
-    <text x="${pad}" y="${Y(0) - 8}">Collective</text><text x="${W - pad}" y="${Y(0) - 8}" text-anchor="end">Market</text>
-    <text x="${X(0) + 8}" y="${pad + 4}">Liberty</text><text x="${X(0) + 8}" y="${H - pad}">Order</text>`;
-  IDS.forEach((x, i) => { if (!topSet.has(x.name)) { const [a, b] = pos(x); h += `<circle class="d" cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${top ? 3.5 : 5}" data-i="${i}"><title>${esc(x.name)}</title></circle>`; } });
+  let h = `<line class="ax" x1="${X(0)}" y1="${pad - 8}" x2="${X(0)}" y2="${H - pad + 8}"/><line class="ax" x1="${pad - 8}" y1="${Y(0)}" x2="${W - pad + 8}" y2="${Y(0)}"/>`;
+  const r = top || W < 420 ? 3.5 : 5;
+  IDS.forEach((x, i) => { if (!topSet.has(x.name)) { const [a, b] = pos(x); h += `<circle class="d" cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="${r}" data-i="${i}"><title>${esc(x.name)}</title></circle>`; } });
+  // Axis names go on top of the dots, with a halo so they stay readable where dots cluster.
+  h += `<text class="axl" x="${pad - 8}" y="${Y(0) - 8}">Collective</text><text class="axl" x="${W - pad + 8}" y="${Y(0) - 8}" text-anchor="end">Market</text>
+    <text class="axl" x="${X(0) + 8}" y="${pad - 12}">Liberty</text><text class="axl" x="${X(0) + 8}" y="${H - pad + 20}">Order</text>`;
   const boxes = [];
-  const place = (x, y, w) => {               // nudge labels down until they don't overlap earlier ones
-    let yy = y, side = x + w + 8 > W ? -1 : 1;
-    for (let k = 0; k < 12; k++) {
-      const bx = side > 0 ? x + 9 : x - 9 - w;
-      if (!boxes.some(b => bx < b[0] + b[2] && bx + w > b[0] && yy - 11 < b[1] + 3 && yy + 3 > b[1] - 11)) { boxes.push([bx, yy, w]); return [bx, yy]; }
-      yy += k % 2 ? -(k + 1) * 14 : (k + 1) * 14;
+  const place = (x, y, w) => {               // try each side of the dot, then step up and down, until the label is clear
+    const pref = x + w + 8 > W ? -1 : 1, fits = bx => bx >= 2 && bx + w <= W - 2;
+    for (let k = 0; k < 13; k++) {
+      const yy = y + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 14;
+      for (const side of [pref, -pref]) {
+        const bx = side > 0 ? x + 9 : x - 9 - w;
+        if (!fits(bx) || yy < 14 || yy > H - 4) continue;
+        if (!boxes.some(b => bx < b[0] + b[2] + 4 && bx + w + 4 > b[0] && yy - 11 < b[1] + 3 && yy + 3 > b[1] - 11)) { boxes.push([bx, yy, w]); return [bx, yy]; }
+      }
     }
-    boxes.push([side > 0 ? x + 9 : x - 9 - w, y, w]); return [side > 0 ? x + 9 : x - 9 - w, y];
+    return null;                              // no clear spot: leave this one unlabelled (the dot still names itself on tap)
   };
   if (sc) { const ux = X(sc[0] ?? 0), uy = Y(sc[2] ?? 0); boxes.push([ux - 12, uy + 8, 24], [ux - 15, uy + 27, 30]); }
-  (top || []).forEach(x => {
-    const [a, b] = pos(x), cx = X(a), cy = Y(b), w = x.name.length * 6.6;
-    const [lx, ly] = place(cx, cy + 4, w);
-    h += `<circle class="top" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" data-i="${IDS.findIndex(y => y.name === x.name)}"><title>${esc(x.name)}</title></circle><text class="lab" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${esc(x.name)}</text>`;
-  });
+  // Draw every highlighted dot first and keep labels off them, then place the labels.
+  const tops = (top || []).map(x => { const [a, b] = pos(x); return { x, cx: X(a), cy: Y(b), w: x.name.length * 6.6 }; });
+  tops.forEach(t => { boxes.push([t.cx - 7, t.cy + 5, 14]); h += `<circle class="top" cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="6" data-i="${IDS.findIndex(y => y.name === t.x.name)}"><title>${esc(t.x.name)}</title></circle>`; });
+  tops.forEach(t => { const at = place(t.cx, t.cy + 4, t.w); if (!at) return; const [lx, ly] = at; h += `<text class="lab" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${esc(t.x.name)}</text>`; });
   if (sc) { const ux = X(sc[0] ?? 0), uy = Y(sc[2] ?? 0); h += `<circle class="you" cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="10"/><text class="youlab" x="${ux.toFixed(1)}" y="${(uy + 27).toFixed(1)}" text-anchor="middle">You</text>`; }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = h;

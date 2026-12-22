@@ -20,6 +20,9 @@ p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink)}
+html{accent-color:var(--acc);caret-color:var(--acc);scrollbar-color:var(--line) var(--bg)}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .muted{color:var(--mute)}
@@ -45,9 +48,10 @@ a{color:var(--acc)}
 .map{display:block;width:100%;height:auto}
 .map text{font:12px Archivo,system-ui,sans-serif;fill:var(--mute)}
 .map .ax{stroke:var(--line);stroke-width:1.5}
+.map .axl{font-weight:600;paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
 .map .d{fill:var(--dot)}
 .map .top{fill:var(--acc)}
-.map .lab{fill:var(--ink);font-weight:600}
+.map .lab,.map .youlab{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--soft);stroke-width:4px;stroke-linejoin:round}
 .map .you{fill:var(--hi);stroke:var(--ink);stroke-width:2.5}
 .map .youlab{fill:var(--ink);font-weight:800;font-size:13px}
 .find{display:flex;gap:6px;margin-bottom:8px}
@@ -94,8 +98,9 @@ a{color:var(--acc)}
 .hero .btn.ghost{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
 .hero .mapbox{background:color-mix(in srgb,var(--bg) 8%,var(--ink))}
 .hero .map text{fill:color-mix(in srgb,var(--bg) 60%,var(--ink))}
-.hero .map .lab,.hero .map .youlab{fill:var(--bg)}
+.hero .map .lab,.hero .map .youlab{fill:var(--bg);stroke:color-mix(in srgb,var(--bg) 8%,var(--ink))}
 .hero .map .ax{stroke:color-mix(in srgb,var(--bg) 18%,var(--ink))}
+.hero .map .axl{stroke:color-mix(in srgb,var(--bg) 8%,var(--ink))}
 .hero .map .d{fill:color-mix(in srgb,var(--bg) 28%,var(--ink))}
 .hero .map .top{fill:#5cc3c9}
 .hero .map .you{stroke:var(--bg)}
